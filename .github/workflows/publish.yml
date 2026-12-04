@@ -77,9 +77,12 @@ jobs:
         run: |
           # pipefail matters: without it `tee` would hide a failing npm behind exit 0.
           set -o pipefail
-          FLAGS="--provenance"
+          # `--access public` is required: npm refuses provenance for a brand-new
+          # package unless the access is explicit ("Can't generate provenance for
+          # new or private package"). Unscoped packages are public anyway.
+          FLAGS="--access public --provenance"
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ "${{ inputs.provenance }}" != "true" ]; then
-            FLAGS=""
+            FLAGS="--access public"
           fi
           echo "running: npm publish ${FLAGS}"
           npm publish ${FLAGS} 2>&1 | tee publish.log
