@@ -1,0 +1,59 @@
+{
+  "name": "dsh-drink",
+  "version": "1.0.0",
+  "description": "Whale-girl water reminder for DeepSeek Harness: a companion in the bottom-right corner that nags you to drink water during Chinese working hours, with model-written lines and two buttons.",
+  "type": "module",
+  "license": "MIT",
+  "author": "glenn5158",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glenn5158/DSH-DRINK.git"
+  },
+  "bugs": {
+    "url": "https://github.com/glenn5158/DSH-DRINK/issues"
+  },
+  "homepage": "https://github.com/glenn5158/DSH-DRINK#readme",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "reminder",
+    "hydration",
+    "water",
+    "whale"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "assets",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "test": "node scripts/calendar.test.mjs"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
