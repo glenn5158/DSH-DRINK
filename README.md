@@ -75,7 +75,7 @@ npm version patch      # 或 minor / major，会改 package.json 并提交
 git push --follow-tags # 推送提交与 tag，触发 GitHub Actions
 ```
 
-`.github/workflows/publish.yml` 会在 `v*` tag 上依次执行：校验 tag 与 `package.json` 版本一致 → `npm run verify` → `npm test` → `npm publish --access public --provenance`。
+`.github/workflows/publish.yml` 会在 `v*` tag 上依次执行：校验 tag 与 `package.json` 版本一致 → `npm run verify` → `npm test` → `npm publish --provenance`。包名 `dsh-drink` 没有 scope，默认就是公开包；若以后改成带 scope 的名字（如 `@glenn5158/dsh-drink`），把 workflow 里的命令改成 `npm publish --access public --provenance` 即可。
 
 发布前需要在仓库里配置一个 Actions secret：
 
