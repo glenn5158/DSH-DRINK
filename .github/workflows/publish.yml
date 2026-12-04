@@ -42,7 +42,7 @@ jobs:
           fi
           echo "node $(node --version), npm $(npm --version)"
           if ! WHOAMI="$(npm whoami 2>&1)"; then
-            echo "::error title=npm rejected NPM_TOKEN::npm whoami failed with: $(printf '%s' "$WHOAMI" | head -3 | tr '\n' ' ')"
+            echo "::error title=npm rejected NPM_TOKEN::npm whoami said: $(printf '%s' "$WHOAMI" | head -3 | tr '\n' ' ')"
             exit 1
           fi
           echo "publishing as npm user: ${WHOAMI}"
@@ -69,32 +69,39 @@ jobs:
       - name: Show what will be published
         run: npm pack --dry-run
 
-      - name: Publish to npm (with provenance)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.provenance }}
-        id: publish_provenance
+      - name: Publish to npm
+        id: publish
         continue-on-error: true
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance 2>&1 | tee publish.log
-
-      - name: Publish to npm (without provenance)
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.provenance }}
-        id: publish_plain
-        continue-on-error: true
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish 2>&1 | tee publish.log
-
-      - name: Surface the npm error
-        if: ${{ steps.publish_provenance.outcome == 'failure' || steps.publish_plain.outcome == 'failure' }}
         run: |
-          grep -v '^[[:space:]]*$' publish.log | tail -12 | while IFS= read -r line; do
-            echo "::error title=npm publish failed::$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
-          done
-          exit 1
+          # pipefail matters: without it `tee` would hide a failing npm behind exit 0.
+          set -o pipefail
+          FLAGS="--provenance"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ "${{ inputs.provenance }}" != "true" ]; then
+            FLAGS=""
+          fi
+          echo "running: npm publish ${FLAGS}"
+          npm publish ${FLAGS} 2>&1 | tee publish.log
 
-      - name: Published
+      - name: Confirm the version really landed on npm
+        if: always()
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           NAME="$(node -p "require('./package.json').name")"
           VERSION="$(node -p "require('./package.json').version")"
-          echo "::notice title=Published::https://www.npmjs.com/package/${NAME}/v/${VERSION}"
+          echo "publish step outcome: ${{ steps.publish.outcome }}"
+          if npm view "${NAME}@${VERSION}" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "::notice title=Published::https://www.npmjs.com/package/${NAME}/v/${VERSION}"
+            exit 0
+          fi
+          echo "::error title=Not on npm::${NAME}@${VERSION} is missing from registry.npmjs.org (publish step outcome: ${{ steps.publish.outcome }}). See the npm output below."
+          if [ -f publish.log ]; then
+            grep -v '^[[:space:]]*$' publish.log | tail -15 | while IFS= read -r line; do
+              echo "::error title=npm output::$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
+            done
+          else
+            echo "::error title=no publish log::the publish step produced no output file"
+          fi
+          exit 1
