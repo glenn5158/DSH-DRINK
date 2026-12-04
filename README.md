@@ -75,7 +75,14 @@ npm version patch      # 或 minor / major，会改 package.json 并提交
 git push --follow-tags # 推送提交与 tag，触发 GitHub Actions
 ```
 
-`.github/workflows/publish.yml` 会在 `v*` tag 上依次执行：校验 tag 与 `package.json` 版本一致 → `npm run verify` → `npm test` → `npm publish --provenance`。包名 `dsh-drink` 没有 scope，默认就是公开包；若以后改成带 scope 的名字（如 `@glenn5158/dsh-drink`），把 workflow 里的命令改成 `npm publish --access public --provenance` 即可。
+`.github/workflows/publish.yml` 会在 `v*` tag 上依次执行：校验 `NPM_TOKEN` 可用（`npm whoami`）→ 校验 tag 与 `package.json` 版本一致 → `npm run verify` → `npm test` → `npm pack --dry-run` → `npm publish --access public --provenance` → 回查 registry 确认版本真的上线（尾部最多轮询 60 秒）。
+
+几个已经踩过的坑，写在这里免得再犯：
+
+- **必须带 `--access public`**：npm 对**新包**使用 `--provenance` 时，如果没显式指定 access 会直接拒绝（`EUSAGE: Can't generate provenance for new or private package, you must set access to public`）。
+- 发布命令不能裸接 `| tee`：GitHub Actions 的 bash 默认没有 `pipefail`，`tee` 的 0 会吞掉 npm 的失败，让运行"假成功"。workflow 里已加 `set -o pipefail`。
+- npm 收到 tarball 后会先挂一个 `0.0.0-stage` 占位版本，几秒后才对外提供正式版本，所以回查要轮询；重复推同一个 tag 属于幂等操作（版本已在线上即视为成功）。
+- `NPM_TOKEN` 建议用 **Classic → Automation** 类型（可绕过 2FA）；若账号开启了"发布需要批准"，发布会被暂存，需要在 npmjs.com 上确认。
 
 发布前需要在仓库里配置一个 Actions secret：
 

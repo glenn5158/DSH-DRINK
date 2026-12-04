@@ -95,15 +95,30 @@ jobs:
           NAME="$(node -p "require('./package.json').name")"
           VERSION="$(node -p "require('./package.json').version")"
           echo "publish step outcome: ${{ steps.publish.outcome }}"
-          if npm view "${NAME}@${VERSION}" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
+          # npm answers with a placeholder version for a moment before the real
+          # one is served, so poll for about a minute instead of failing on the
+          # first miss.
+          LIVE=""
+          for attempt in $(seq 1 12); do
+            if npm view "${NAME}@${VERSION}" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
+              LIVE="yes"
+              break
+            fi
+            sleep 5
+          done
+          if [ -n "${LIVE}" ]; then
             echo "::notice title=Published::https://www.npmjs.com/package/${NAME}/v/${VERSION}"
             exit 0
           fi
-          echo "::error title=Not on npm::${NAME}@${VERSION} is missing from registry.npmjs.org (publish step outcome: ${{ steps.publish.outcome }})."
-          # npm interleaves stderr with buffered stdout, so the reason is usually
-          # NOT in the tail: annotate every error-ish line as well.
+          # Re-running a tag for an already published version is a no-op, not a
+          # failure: npm rejects it with a publish conflict.
+          if [ -f publish.log ] && grep -qiE 'cannot publish over|EPUBLISHCONFLICT' publish.log; then
+            echo "::error title=Version conflict::${NAME}@${VERSION} is missing from npm even though npm reported a publish conflict."
+          else
+            echo "::error title=Not on npm::${NAME}@${VERSION} is missing from registry.npmjs.org (publish step outcome: ${{ steps.publish.outcome }})."
+          fi
           if [ -f publish.log ]; then
-            grep -inE 'npm (error|ERR!)|E[0-9]{3}|two-factor|forbidden|unauthor|provenance|not permitted' publish.log \
+            grep -inE 'npm (error|ERR!)|E[0-9]{3}|two-factor|forbidden|unauthor|provenance|not permitted|cannot publish' publish.log \
               | head -20 \
               | while IFS= read -r line; do
                   echo "::error title=npm error line::$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
