@@ -32,7 +32,7 @@ check('icon export declared', Boolean(pkg.exports?.['./icon']))
 check('client export declared', pkg.exports?.['./client'] === './client.js')
 check('locale export declared', Boolean(pkg.exports?.['./locale/*.json']))
 
-for (const rel of ['index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
+for (const rel of ['index.js', 'briefs.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
   check(`exists ${rel}`, existsSync(join(root, rel)))
 }
 
@@ -42,11 +42,11 @@ const covered = (rel) =>
   files.some((entry) => entry === rel
     || rel.startsWith(`${entry}/`)
     || (entry.includes('*') && new RegExp(`^${entry.replace(/[.]/g, '\\.').replace(/\*/g, '[^/]+')}$`).test(rel)))
-for (const rel of ['index.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
+for (const rel of ['index.js', 'briefs.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
   check(`listed in files: ${rel}`, covered(rel))
 }
 
-for (const rel of ['index.js', 'client.js']) {
+for (const rel of ['index.js', 'briefs.js', 'client.js']) {
   const result = spawnSync(process.execPath, ['--check', join(root, rel)], { encoding: 'utf8' })
   check(`syntax ${rel}`, result.status === 0, (result.stderr || '').trim().split('\n')[0])
 }
@@ -60,6 +60,7 @@ check('client module id matches package name', moduleId === pkg.name, moduleId)
 const routePattern = /'(\/_dsh-local\/[^']+)'/
 check('client and host agree on the route', routePattern.exec(client)?.[1] === routePattern.exec(host)?.[1], routePattern.exec(host)?.[1])
 
+check('mascot bubble has no old title', !client.includes('鲸鱼妹喝水提醒') && !client.includes('Whale-girl water reminder') && !client.includes("t('title')"))
 check('no inlining placeholder left', !client.includes('__WHALE_GIRL_DATA_URL__'))
 check('no probe leftovers', !/reportDiag|probe|selftest/.test(client + host))
 check('art inlined as a data URL', /data:image\/png;base64,[A-Za-z0-9+/=]{1000,}/.test(client))

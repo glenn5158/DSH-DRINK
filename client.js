@@ -34,27 +34,17 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'whale-water-reminder-panel';
 
     const EN = {
-      title: 'Whale-girl water reminder',
       due: 'Water break!',
       drink: 'I had water',
       skip: 'Not now',
-      cups: 'Today',
-      cupUnit: 'cups',
-      offDuty: 'Outside reminder hours — workdays from 9:30',
-      open: 'Open the water reminder',
-      close: 'Close',
+      open: 'Hear from Whale Girl',
     };
 
     const ZH = {
-      title: '鲸鱼妹喝水提醒',
       due: '该喝水啦',
       drink: '我喝了',
       skip: '先不喝',
-      cups: '今天',
-      cupUnit: '杯',
-      offDuty: '现在不在提醒时段（工作日 9:30 开始）',
-      open: '打开喝水提醒',
-      close: '收起',
+      open: '听鲸鱼妹说两句',
     };
 
     /* Local lines used when the model cannot answer in time. */
@@ -70,7 +60,6 @@ window.__ModuleLoader__.load({
         ],
         drinks: ['这就喝', '吨吨吨', '马上喝', '干了'],
         skips: ['先不喝', '等会儿', '我是仙人掌'],
-        thanks: ['记下了，真乖', '干杯～', '这才像话'],
       },
       en: {
         messages: [
@@ -83,22 +72,16 @@ window.__ModuleLoader__.load({
         ],
         drinks: ['On it', 'Glug glug', 'Right away', 'Cheers'],
         skips: ['Not now', 'Later', 'I am a cactus'],
-        thanks: ['Noted. Good human.', 'Cheers!', 'That is the spirit.'],
       },
     };
 
     const CSS = `
-.wwr-root{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:auto;font-size:0.75rem;line-height:1.45;color:var(--dsw-alias-label-primary)}
+.wwr-root{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px;pointer-events:auto;font-size:0.75rem;line-height:1.45;color:var(--dsw-alias-label-primary)}
 .wwr-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .wwr-card{width:238px;max-width:calc(100vw - 32px);max-height:calc(100vh - 140px);overflow:auto;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:8px;border-radius:16px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);box-shadow:0 12px 30px rgba(12,32,54,.18)}
-.wwr-head{display:flex;align-items:center;gap:8px}
-.wwr-name{flex:1;min-width:0;font-size:0.75rem;font-weight:600;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wwr-icon-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
-.wwr-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.wwr-icon-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.wwr-card--speech{width:264px;padding:12px 14px}
 .wwr-message{margin:0;font-size:0.8125rem;line-height:1.55;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere;white-space:pre-wrap}
 .wwr-message--done{color:var(--dsw-alias-state-success-primary);font-weight:600}
-.wwr-status{margin:0;color:var(--dsw-alias-label-secondary);font-size:0.75rem}
 .wwr-actions{display:flex;gap:6px}
 .wwr-btn{appearance:none;font:inherit;font-size:0.75rem;padding:5px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer;transition:background .15s ease,border-color .15s ease,opacity .15s ease}
 .wwr-btn:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l2)}
@@ -469,14 +452,40 @@ window.__ModuleLoader__.load({
       };
     }
 
-    /* ── Small glyphs (own vector art, no host icon imports) ───────────── */
+    function cupSpeech(cups, zh, previous) {
+      const n = zh ? (['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'][cups] ?? cups) : cups;
+      const glass = `${n} ${cups === 1 ? 'glass' : 'glasses'}`;
+      const lines = zh
+        ? cups ? [`今天已经喝了${n}杯了，你真棒！`, `我用小尾巴数过啦，今天你喝了${n}杯！`, `我给今天的第${cups === 2 ? '二' : n}杯水盖个鲸鱼章！`, `悄悄记上一笔：今天的${n}杯水，我都记得呢。`]
+          : ['今天的小水账还是空白呢，我先趴在这儿陪你。', '我的小本本还没记到今天第一杯，先给你挥挥尾巴！', '今天还没记上一杯水，别急，慢慢来。']
+        : cups ? [`You've had ${glass} today. High fin!`, `I counted ${glass} today. Look at you!`, `My little log says ${glass} today. Nice work!`, `That's ${glass} for today. I'm doing a happy tail wiggle!`]
+          : ['No glasses logged today yet. I’ll keep you company!', 'My little water log is still blank today. Here’s a friendly fin wave!', 'We haven’t logged a glass today yet. No rush!'];
+      return pick(lines.filter(line => line !== previous));
+    }
 
-    function icon(paths, size, extra) {
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 16 16', fill: 'none',
-        stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round',
-        strokeLinejoin: 'round', 'aria-hidden': true, ...extra,
-      }, paths);
+    function briefSpeech(data, zh, previous) {
+      const lines = [];
+      const weather = data?.weather;
+      if (weather) {
+        const { low, high, code, conditions, source } = weather;
+        const range = low === high ? `${low}°C` : `${low}～${high}°C`;
+        const sky = code <= 1 ? ['偏晴', 'mostly clear'] : code <= 3 ? ['云比较多', 'cloudy']
+          : code <= 48 ? ['可能有雾', 'possibly foggy'] : [71, 73, 75, 77, 85, 86].includes(code) ? ['可能下雪', 'possibly snowy']
+            : code >= 95 ? ['可能有雷雨', 'possible thunderstorms'] : ['可能有雨', 'possible rain'];
+        const by = source === 'china-weather' ? (zh ? '中国天气网' : 'Weather China') : 'Open-Meteo';
+        lines.push(zh ? `我偷瞄了眼预报：西安今天${conditions || sky[0]}，${range}。（${by}）`
+          : `I peeked at Xi’an’s forecast: ${sky[1]}, ${range} today. (${by})`);
+      }
+      const titles = (Array.isArray(data?.news) ? data.news : []).filter(title => typeof title === 'string' && title);
+      const choices = titles.filter(title => title !== previous);
+      const headline = choices.length ? pick(choices) : titles[0] ?? '';
+      if (headline) lines.push(zh ? `我还捞到一条今天的消息：${headline}。（36氪）`
+        : `I fished up a headline from 36Kr today: ${headline}`);
+      if (!lines.length) lines.push(zh ? '今天的新闻和天气还没捞到，先让我陪你一会儿。'
+        : 'I couldn’t fish up today’s news or weather just yet. I’ll keep you company!');
+      else if (!weather) lines.push(zh ? '西安的天气预报我还没捞到呢。' : 'I haven’t found Xi’an’s forecast yet.');
+      else if (!headline) lines.push(zh ? '今天的新消息我还没捞到呢。' : 'I haven’t found a fresh headline yet.');
+      return { lines, headline };
     }
 
     /* ── The floating companion ────────────────────────────────────────── */
@@ -485,9 +494,12 @@ window.__ModuleLoader__.load({
       const reminder = props.reminder;
       const t = props.t;
       const snapshot = React.useSyncExternalStore(reminder.subscribe, reminder.getSnapshot);
-      // The very first run opens the panel once, so the character explains itself.
-      const [open, setOpen] = React.useState(() => readStore() === null);
+      const [open, setOpen] = React.useState(false);
       const [flash, setFlash] = React.useState('');
+      const [chat, setChat] = React.useState(null);
+      const [brief, setBrief] = React.useState(null);
+      const lastCupLine = React.useRef('');
+      const lastHeadline = React.useRef('');
       const rootRef = React.useRef(null);
       const avatarRef = React.useRef(null);
       const drinkGuard = React.useRef(0);
@@ -506,9 +518,34 @@ window.__ModuleLoader__.load({
       // A reached deadline opens the panel itself and bobs the avatar.
       React.useEffect(() => {
         if (phase !== 'due') return;
+        setChat(null);
         setOpen(true);
         if (!reminder.getSnapshot().copy) reminder.ensureCopy();
       }, [phase, snapshot.dueAt]);
+
+      React.useEffect(() => {
+        if (!open || phase === 'due' || !chat) return;
+        const controller = new AbortController();
+        function finish(data) {
+          if (controller.signal.aborted) return;
+          const { lines, headline } = briefSpeech(data?.day === chat.day ? data : null, chat.zh, lastHeadline.current);
+          if (headline) lastHeadline.current = headline;
+          setBrief({ chat, lines });
+        }
+        const timeout = window.setTimeout(() => {
+          finish(null);
+          controller.abort();
+        }, 9000);
+        fetch(`${ROUTE}?mode=brief`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
+          .then(res => res.ok ? res.json() : null)
+          .then(finish)
+          .catch(() => finish(null))
+          .finally(() => window.clearTimeout(timeout));
+        return () => {
+          controller.abort();
+          window.clearTimeout(timeout);
+        };
+      }, [open, phase, chat]);
 
       // Escape returns focus to the avatar; an outside click just closes.
       React.useEffect(() => {
@@ -516,8 +553,7 @@ window.__ModuleLoader__.load({
         function onKeyDown(event) {
           if (event.key !== 'Escape') return;
           setOpen(false);
-          const avatar = avatarRef.current;
-          if (avatar) avatar.focus();
+          if (rootRef.current?.contains(document.activeElement)) avatarRef.current?.focus();
         }
         function onPointerDown(event) {
           const node = rootRef.current;
@@ -531,12 +567,31 @@ window.__ModuleLoader__.load({
         };
       }, [open]);
 
-      const cups = snapshot.day === shanghaiClock(Date.now()).stamp ? snapshot.cups : 0;
+      const day = shanghaiClock(Date.now()).stamp;
+      const cups = snapshot.day === day ? snapshot.cups : 0;
+      const idleLine = chat?.day === day ? chat.line : '';
+      const infoLines = !idleLine ? [] : brief?.chat === chat ? brief.lines
+        : [chat.zh ? '等我一下，我去捞捞今天的消息和天气。' : 'One sec, I’m fishing up today’s news and forecast.'];
+      const showBubble = open && Boolean(phase === 'due' || flash || idleLine);
       const copy = snapshot.copy;
       const message = copy ? copy.message : t('due');
       const drinkLabel = copy && copy.drink ? copy.drink : t('drink');
       const skipLabel = copy && copy.skip ? copy.skip : t('skip');
-      const live = flash !== '' ? flash : phase === 'due' ? message : '';
+      const live = flash || (phase === 'due' ? message : showBubble ? [idleLine, ...infoLines].join(' ') : '');
+
+      function onAvatar() {
+        if (showBubble) {
+          setOpen(false);
+          return;
+        }
+        if (phase !== 'due') {
+          const zh = isZh(reminder.localeId());
+          const line = cupSpeech(cups, zh, lastCupLine.current);
+          lastCupLine.current = line;
+          setChat({ day, zh, line });
+        }
+        setOpen(true);
+      }
 
       function onDrink() {
         const at = Date.now();
@@ -544,23 +599,29 @@ window.__ModuleLoader__.load({
         if (at - drinkGuard.current < 1200) return;
         drinkGuard.current = at;
         reminder.drink(at);
-        setFlash(pick(poolOf(reminder.localeId()).thanks));
+        avatarRef.current?.focus();
+        const line = cupSpeech(reminder.getSnapshot().cups, isZh(reminder.localeId()), lastCupLine.current);
+        lastCupLine.current = line;
+        setFlash(line);
       }
 
       return h('div', { className: 'wwr-root', ref: rootRef },
         h('style', { key: 'wwr-style' }, CSS),
         // Announced even while the panel is collapsed.
         h('p', { key: 'wwr-live', className: 'wwr-sr', role: 'status', 'aria-live': 'polite' }, live),
-        open ? h('div', {
-          key: 'card', id: PANEL_ID, className: 'wwr-card', role: 'region',
-          'aria-label': t('title'),
+        h('button', {
+          type: 'button',
+          key: 'avatar',
+          ref: avatarRef,
+          className: `wwr-avatar${phase === 'due' ? ' wwr-avatar--due' : ''}`,
+          'aria-label': t('open'),
+          'aria-controls': showBubble ? PANEL_ID : undefined,
+          'aria-expanded': showBubble,
+          onClick: onAvatar,
+        }, h('img', { className: 'wwr-art', src: ART, alt: '', draggable: false })),
+        showBubble ? h('div', {
+          key: 'card', id: PANEL_ID, className: phase === 'due' ? 'wwr-card' : 'wwr-card wwr-card--speech',
         },
-        h('div', { className: 'wwr-head' },
-          h('span', { className: 'wwr-name' }, t('title')),
-          h('button', {
-            type: 'button', className: 'wwr-icon-btn', title: t('close'),
-            'aria-label': t('close'), onClick: () => setOpen(false),
-          }, icon(h('path', { d: 'M4.5 4.5l7 7M11.5 4.5l-7 7' }), 14))),
         flash !== ''
           ? h('p', { className: 'wwr-message wwr-message--done' }, flash)
           : phase === 'due'
@@ -571,24 +632,17 @@ window.__ModuleLoader__.load({
                   type: 'button', className: 'wwr-btn wwr-btn--primary', onClick: onDrink,
                 }, drinkLabel),
                 h('button', {
-                  type: 'button', className: 'wwr-btn', onClick: () => reminder.skip(Date.now()),
+                  type: 'button', className: 'wwr-btn', onClick: () => {
+                    reminder.skip(Date.now());
+                    setOpen(false);
+                    avatarRef.current?.focus();
+                  },
                 }, skipLabel)),
             ]
-            : h('p', { className: 'wwr-status' }, snapshot.onShift
-              ? `${t('cups')} ${cups} ${t('cupUnit')}`
-              : t('offDuty'))) : null,
-        h('button', {
-          type: 'button',
-          key: 'avatar',
-          ref: avatarRef,
-          className: `wwr-avatar${phase === 'due' ? ' wwr-avatar--due' : ''}`,
-          title: phase === 'due' ? message : undefined,
-          'aria-label': t('open'),
-          'aria-controls': PANEL_ID,
-          'aria-expanded': open,
-          onClick: () => setOpen((value) => !value),
-        },
-        h('img', { className: 'wwr-art', src: ART, alt: '', draggable: false })));
+            : [
+              h('p', { key: 'cups', className: 'wwr-message' }, idleLine),
+              ...infoLines.map((line, index) => h('p', { key: `brief-${index}`, className: 'wwr-message' }, line)),
+            ]) : null);
     }
 
     return {

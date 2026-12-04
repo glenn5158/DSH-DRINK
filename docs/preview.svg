@@ -9,8 +9,6 @@
 
   <rect x="366" y="62" width="208" height="118" rx="16" fill="#b9c9d9" opacity="0.18"/>
   <rect x="364" y="58" width="208" height="118" rx="16" fill="#ffffff" stroke="#dbe6f2"/>
-  <rect x="380" y="74" width="84" height="8" rx="4" fill="#b9c9d9"/>
-  <path d="M546.5 74.5l10 10M556.5 74.5l-10 10" fill="none" stroke="#b3c4d6" stroke-width="1.6" stroke-linecap="round"/>
   <rect x="380" y="90" width="168" height="7" rx="3.5" fill="#c9d7e4"/>
   <rect x="380" y="102" width="132" height="7" rx="3.5" fill="#c9d7e4"/>
   <rect x="380" y="122" width="64" height="24" rx="8" fill="#24313f"/>
