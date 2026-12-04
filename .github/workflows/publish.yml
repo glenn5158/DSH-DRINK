@@ -96,12 +96,24 @@ jobs:
             echo "::notice title=Published::https://www.npmjs.com/package/${NAME}/v/${VERSION}"
             exit 0
           fi
-          echo "::error title=Not on npm::${NAME}@${VERSION} is missing from registry.npmjs.org (publish step outcome: ${{ steps.publish.outcome }}). See the npm output below."
+          echo "::error title=Not on npm::${NAME}@${VERSION} is missing from registry.npmjs.org (publish step outcome: ${{ steps.publish.outcome }})."
+          # npm interleaves stderr with buffered stdout, so the reason is usually
+          # NOT in the tail: annotate every error-ish line as well.
           if [ -f publish.log ]; then
-            grep -v '^[[:space:]]*$' publish.log | tail -15 | while IFS= read -r line; do
-              echo "::error title=npm output::$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
-            done
-          else
-            echo "::error title=no publish log::the publish step produced no output file"
+            grep -inE 'npm (error|ERR!)|E[0-9]{3}|two-factor|forbidden|unauthor|provenance|not permitted' publish.log \
+              | head -20 \
+              | while IFS= read -r line; do
+                  echo "::error title=npm error line::$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
+                done
           fi
           exit 1
+
+      - name: Dump the npm output to the run summary
+        if: always()
+        run: |
+          {
+            echo "### npm publish output"
+            echo '```'
+            if [ -f publish.log ]; then cat publish.log; else echo "(no publish.log)"; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
