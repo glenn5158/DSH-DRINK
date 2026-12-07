@@ -110,16 +110,30 @@ jobs:
           NAME="$(node -p "require('./package.json').name")"
           VERSION="$(node -p "require('./package.json').version")"
           echo "publish step outcome: ${{ steps.publish.outcome }}"
-          # npm answers with a placeholder version for a moment before the real
-          # one is served, so poll for about a minute instead of failing on the
-          # first miss.
+          # The registry answers from a CDN that can serve a stale document for a
+          # while after a successful publish, and `npm view` is no exception, so
+          # ask the packument directly with cache busting and retry for longer.
           LIVE=""
-          for attempt in $(seq 1 12); do
-            if npm view "${NAME}@${VERSION}" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
+          for attempt in $(seq 1 15); do
+            BODY="$(curl -fsS --max-time 20 \
+              -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' \
+              "https://registry.npmjs.org/${NAME}?t=$(date +%s)-${attempt}" 2>/dev/null || true)"
+            if printf '%s' "${BODY}" | node -e '
+              const name = process.argv[1];
+              const version = process.argv[2];
+              let doc = "";
+              process.stdin.on("data", (chunk) => { doc += chunk; });
+              process.stdin.on("end", () => {
+                try {
+                  const parsed = JSON.parse(doc);
+                  process.exit(parsed?.versions?.[version] ? 0 : 1);
+                } catch { process.exit(1); }
+              });
+            ' "${NAME}" "${VERSION}"; then
               LIVE="yes"
               break
             fi
-            sleep 5
+            sleep 6
           done
           if [ -n "${LIVE}" ]; then
             echo "::notice title=Published::https://www.npmjs.com/package/${NAME}/v/${VERSION}"
