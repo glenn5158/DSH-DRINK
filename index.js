@@ -9,9 +9,12 @@
  *
  * Casual speech uses the same authenticated route in brief mode, with no
  * hydration parameters. The Host queries fixed public news and weather URLs;
- * only the reminder goes to the default model. Neither sends chats or files.
+ * only the reminder goes to the default model. A news title can ask the same
+ * route to read that page on the Host (the app is the only half with network
+ * access here) or to copy that URL for later. Neither sends chats or files.
  */
-import { createBriefs } from './briefs.js';
+import { createBriefs, createLocations, normalizePlace } from './briefs.js';
+import { createReader } from './reader.js';
 
 export const inject = ['webServer', 'connection'];
 
@@ -178,6 +181,8 @@ export function apply(ctx) {
   ctx.effect(() => {
     const lifetime = new AbortController();
     const getBriefs = createBriefs(lifetime.signal);
+    const locations = createLocations(lifetime.signal);
+    const readArticle = createReader(lifetime.signal);
     let lastRequestAt = 0;
     const unregister = ctx.webServer.register({
       kind: 'exact',
@@ -193,7 +198,20 @@ export function apply(ctx) {
         if (request.method !== 'GET') return json({ ok: false, code: 'method' }, 405);
 
         const params = requestUrl.searchParams;
-        if (params.get('mode') === 'brief') return json(await getBriefs());
+        if (params.get('mode') === 'city') {
+          try { return json({ places: await locations.search(params.get('q'), params.get('lang')) }); }
+          catch { return json({ ok: false, code: 'city-search-unavailable' }, 502); }
+        }
+        if (params.get('mode') === 'brief') {
+          const raw = params.get('place');
+          let place;
+          if (raw !== null) {
+            try { if (raw.length <= 512) place = normalizePlace(JSON.parse(raw)); } catch { /* invalid place */ }
+            if (!place) return json({ ok: false, code: 'invalid-place' }, 400);
+          }
+          return json(await getBriefs(Date.now(), place ?? await locations.auto()));
+        }
+        if (params.has('read')) return json(await readArticle(params.get('read')));
 
         const now = Date.now();
         if (now - lastRequestAt < COOLDOWN_MS) return json({ ok: false, code: 'cooldown' }, 429);

@@ -1,7 +1,7 @@
 {
   "name": "dsh-drink",
-  "version": "1.1.0",
-  "description": "Whale Girl, a corner companion for DeepSeek Harness with playful hydration reminders and tap-to-read news and Xi’an weather.",
+  "version": "1.2.0",
+  "description": "Whale Girl, a corner companion for DeepSeek Harness with playful hydration reminders, animated presence, multi-source news, an in-app article reader and local weather.",
   "type": "module",
   "license": "MIT",
   "author": "glenn5158",
@@ -36,6 +36,7 @@
   "files": [
     "index.js",
     "briefs.js",
+    "reader.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
@@ -47,7 +48,7 @@
   ],
   "scripts": {
     "verify": "node scripts/verify.mjs",
-    "test": "node scripts/calendar.test.mjs && node scripts/briefs.test.mjs"
+    "test": "node scripts/calendar.test.mjs && node scripts/briefs.test.mjs && node scripts/reader.test.mjs"
   },
   "dsh": {
     "manifestVersion": 1,

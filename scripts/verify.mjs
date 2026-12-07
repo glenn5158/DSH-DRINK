@@ -32,7 +32,7 @@ check('icon export declared', Boolean(pkg.exports?.['./icon']))
 check('client export declared', pkg.exports?.['./client'] === './client.js')
 check('locale export declared', Boolean(pkg.exports?.['./locale/*.json']))
 
-for (const rel of ['index.js', 'briefs.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
+for (const rel of ['index.js', 'briefs.js', 'reader.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
   check(`exists ${rel}`, existsSync(join(root, rel)))
 }
 
@@ -42,17 +42,19 @@ const covered = (rel) =>
   files.some((entry) => entry === rel
     || rel.startsWith(`${entry}/`)
     || (entry.includes('*') && new RegExp(`^${entry.replace(/[.]/g, '\\.').replace(/\*/g, '[^/]+')}$`).test(rel)))
-for (const rel of ['index.js', 'briefs.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
+for (const rel of ['index.js', 'briefs.js', 'reader.js', 'client.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'LICENSE', 'docs/preview.svg', 'assets/whale-girl.png', 'locale/en.json', 'locale/zh.json']) {
   check(`listed in files: ${rel}`, covered(rel))
 }
 
-for (const rel of ['index.js', 'briefs.js', 'client.js']) {
+for (const rel of ['index.js', 'briefs.js', 'reader.js', 'client.js']) {
   const result = spawnSync(process.execPath, ['--check', join(root, rel)], { encoding: 'utf8' })
   check(`syntax ${rel}`, result.status === 0, (result.stderr || '').trim().split('\n')[0])
 }
 
 const client = read('client.js')
 const host = read('index.js')
+const briefs = read('briefs.js')
+const reader = read('reader.js')
 
 const moduleId = /__ModuleLoader__\.load\(\{\s*id:\s*'([^']+)'/.exec(client)?.[1]
 check('client module id matches package name', moduleId === pkg.name, moduleId)
@@ -61,6 +63,30 @@ const routePattern = /'(\/_dsh-local\/[^']+)'/
 check('client and host agree on the route', routePattern.exec(client)?.[1] === routePattern.exec(host)?.[1], routePattern.exec(host)?.[1])
 
 check('mascot bubble has no old title', !client.includes('鲸鱼妹喝水提醒') && !client.includes('Whale-girl water reminder') && !client.includes("t('title')"))
+check('mascot layers exist', ['.wwr-stage{', '.wwr-idle{', 'wwr-swim', 'wwr-tickle', 'wwr-pop'].every((token) => client.includes(token)))
+check('mascot motion respects reduced motion', /prefers-reduced-motion:reduce\)\{[^}]*\.wwr-avatar--press/.test(client))
+check('mascot pointer tracking stays render-free', client.includes("style.setProperty('--wwr-look-x'") && client.includes("addEventListener('pointermove'"))
+check('news headline renders as a safe link', client.includes("className: 'wwr-link'")
+  && client.includes("rel: 'noreferrer noopener'")
+  && client.includes('onLinkClick')
+  && briefs.includes('safeLink'))
+check('article reading stays on the Host', host.includes("params.has('read')")
+  && host.includes('createReader')
+  && reader.includes('readTarget')
+  && client.includes("searchParams.set('read', href)"))
+check('article card copies the link instead of launching a browser', client.includes('copyLink')
+  && client.includes('复制链接')
+  && !client.includes('openInBrowser')
+  && !host.includes('params.has(\'open\')'))
+const cssStart = client.indexOf('const CSS = `')
+const css = cssStart === -1 ? '' : client.slice(cssStart, client.indexOf('`;', cssStart))
+const openBraces = (css.match(/\{/g) ?? []).length
+const closeBraces = (css.match(/\}/g) ?? []).length
+check('widget css braces balance', css !== '' && openBraces === closeBraces, `${openBraces}/${closeBraces}`)
+const declaredKeyframes = new Set([...css.matchAll(/@keyframes\s+([a-z-]+)/g)].map((match) => match[1]))
+const usedAnimations = [...css.matchAll(/animation:\s*([a-z-]+)/g)].map((match) => match[1]).filter((name) => name !== 'none')
+const missingKeyframes = usedAnimations.filter((name) => !declaredKeyframes.has(name))
+check('every css animation has keyframes', missingKeyframes.length === 0, missingKeyframes.join(', '))
 check('no inlining placeholder left', !client.includes('__WHALE_GIRL_DATA_URL__'))
 check('no probe leftovers', !/reportDiag|probe|selftest/.test(client + host))
 check('art inlined as a data URL', /data:image\/png;base64,[A-Za-z0-9+/=]{1000,}/.test(client))

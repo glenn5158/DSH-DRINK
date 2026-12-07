@@ -78,10 +78,27 @@ window.__ModuleLoader__.load({
     const CSS = `
 .wwr-root{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px;pointer-events:auto;font-size:0.75rem;line-height:1.45;color:var(--dsw-alias-label-primary)}
 .wwr-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.wwr-card{width:238px;max-width:calc(100vw - 32px);max-height:calc(100vh - 140px);overflow:auto;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:8px;border-radius:16px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);box-shadow:0 12px 30px rgba(12,32,54,.18)}
+.wwr-card{position:relative;z-index:1;width:238px;max-width:calc(100vw - 32px);max-height:calc(100vh - 140px);overflow:auto;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:8px;border-radius:16px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);box-shadow:0 12px 30px rgba(12,32,54,.18)}
 .wwr-card--speech{width:264px;padding:12px 14px}
 .wwr-message{margin:0;font-size:0.8125rem;line-height:1.55;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere;white-space:pre-wrap}
 .wwr-message--done{color:var(--dsw-alias-state-success-primary);font-weight:600}
+.wwr-link{color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.wwr-link:hover{text-decoration-thickness:2px}
+.wwr-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:4px}
+.wwr-location{width:300px;gap:8px;z-index:2}
+.wwr-location-form{display:flex;gap:6px}
+.wwr-location-input{flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base)}
+.wwr-location-results{display:grid;gap:4px}
+.wwr-location-results .wwr-btn{text-align:start}
+.wwr-note{margin:0;font-size:0.75rem;color:var(--dsw-alias-label-secondary)}
+.wwr-reader{width:min(520px,calc(100vw - 32px));max-height:min(62vh,540px);gap:8px}
+.wwr-reader-head{display:flex;align-items:flex-start;gap:8px}
+.wwr-reader-title{flex:1;min-width:0;margin:0;font-size:0.8125rem;font-weight:600;line-height:1.45;color:var(--dsw-alias-label-primary)}
+.wwr-close{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:0.875rem;line-height:1;cursor:pointer}
+.wwr-close:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.wwr-close:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.wwr-reader-body{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.wwr-reader-text{margin:0;font-size:0.8125rem;line-height:1.62;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}
 .wwr-actions{display:flex;gap:6px}
 .wwr-btn{appearance:none;font:inherit;font-size:0.75rem;padding:5px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer;transition:background .15s ease,border-color .15s ease,opacity .15s ease}
 .wwr-btn:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l2)}
@@ -89,13 +106,29 @@ window.__ModuleLoader__.load({
 .wwr-btn:disabled{opacity:.55;cursor:default}
 .wwr-btn--primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
 .wwr-btn--primary:hover{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);opacity:.9}
-.wwr-avatar{position:relative;width:84px;height:104px;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;border:0;background:transparent;box-shadow:none;cursor:pointer;transition:transform .18s ease}
-.wwr-avatar:hover{transform:translateY(-2px)}
+.wwr-avatar{position:relative;width:84px;height:104px;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;border:0;background:transparent;box-shadow:none;cursor:pointer;--wwr-look-x:0;--wwr-look-y:0;--wwr-near:0}
 .wwr-avatar:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:4px;border-radius:14px}
-.wwr-art{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 5px 9px rgba(12,32,54,.26))}
-@keyframes wwr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-.wwr-avatar--due:not(:hover){animation:wwr-bob 1.7s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.wwr-avatar--due{animation:none}}
+.wwr-stage{position:relative;display:block;width:100%;height:100%;transform:translate3d(calc(var(--wwr-look-x) * 5px),calc(var(--wwr-look-y) * 4px),0) rotate(calc(var(--wwr-look-x) * 2.5deg));transition:transform .09s linear}
+.wwr-idle{display:block;width:100%;height:100%;transform-origin:50% 86%;animation:wwr-swim 7.5s ease-in-out infinite}
+.wwr-art{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%;user-select:none;-webkit-user-drag:none}
+.wwr-shadow{position:absolute;left:13%;right:13%;bottom:1px;height:15px;border-radius:50%;background:radial-gradient(closest-side,rgba(12,32,54,.3),rgba(12,32,54,0));pointer-events:none}
+.wwr-glow{position:absolute;left:6%;right:6%;bottom:0;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(96,176,255,.5),rgba(96,176,255,0));opacity:var(--wwr-near);pointer-events:none}
+.wwr-bubbles{position:absolute;inset:0;z-index:1;opacity:var(--wwr-near);pointer-events:none}
+.wwr-bubble{position:absolute;bottom:24%;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,rgba(150,205,255,.8));box-shadow:0 0 5px rgba(150,205,255,.55);opacity:0;animation:wwr-rise 3.6s ease-in-out infinite;animation-play-state:paused}
+.wwr-avatar[data-near="1"] .wwr-bubble{animation-play-state:running}
+.wwr-bubble:nth-child(1){left:20%}
+.wwr-bubble:nth-child(2){left:46%;width:4px;height:4px;animation-delay:1.1s}
+.wwr-bubble:nth-child(3){left:70%;width:5px;height:5px;animation-delay:2.2s}
+@keyframes wwr-swim{0%,100%{transform:translateY(0) rotate(-1.1deg) scale(1)}30%{transform:translateY(-2.5px) rotate(-.3deg) scale(1.012)}55%{transform:translateY(-3.5px) rotate(1.1deg) scale(1.018)}80%{transform:translateY(-1.5px) rotate(.3deg) scale(1.008)}}
+@keyframes wwr-rise{0%{transform:translateY(0) scale(.55);opacity:0}18%{opacity:.9}100%{transform:translateY(-38px) scale(1.05);opacity:0}}
+@keyframes wwr-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.03)}}
+@keyframes wwr-pop{0%{transform:scale(1)}35%{transform:scale(1.08,.93)}70%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+@keyframes wwr-tickle{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-3.4deg) translateY(-2px) scale(1.02)}55%{transform:rotate(3deg) translateY(-1px) scale(1.015)}80%{transform:rotate(-1.2deg)}}
+.wwr-avatar--due .wwr-idle{animation:wwr-bob 1.7s ease-in-out infinite}
+.wwr-avatar--due .wwr-bubble{animation-duration:2s}
+.wwr-avatar--tickle .wwr-idle{animation:wwr-tickle .52s ease-in-out}
+.wwr-avatar--press .wwr-idle{animation:wwr-pop .34s ease-out}
+@media (prefers-reduced-motion:reduce){.wwr-idle,.wwr-avatar--due .wwr-idle,.wwr-avatar--press .wwr-idle,.wwr-avatar--tickle .wwr-idle{animation:none}.wwr-bubbles{display:none}.wwr-stage{transform:none;transition:none}}
 `;
 
     /* ── Small helpers ─────────────────────────────────────────────────── */
@@ -463,9 +496,90 @@ window.__ModuleLoader__.load({
       return pick(lines.filter(line => line !== previous));
     }
 
+    /** A bubble line: either plain text, or a headline whose title opens the article. */
+    function newsLine(item, zh) {
+      const source = item.source ? `（${item.source}）` : '';
+      const where = item.source ? ` from ${item.source}` : '';
+      return {
+        title: item.title,
+        href: item.link || '',
+        before: zh ? '我还捞到一条今天的消息：' : `A headline${where} today: `,
+        after: zh ? source : '',
+      };
+    }
+
+    function lineText(line) {
+      if (line.title !== undefined) return `${line.before}${line.title}${line.after}`;
+      return line.text;
+    }
+
+    /**
+     * Copy the article address, so it can be pasted where there is network.
+     * The clipboard API needs a secure context; the fallback covers the rest.
+     */
+    function copyLink(url, zh, notify) {
+      const done = () => notify(zh ? '链接已复制。' : 'Link copied.');
+      const fail = () => notify(zh ? '复制失败，请手动选中复制。' : 'Could not copy the link.');
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(url).then(done, fail);
+          return;
+        }
+      } catch {
+        /* Fall through to the textarea trick. */
+      }
+      try {
+        const area = document.createElement('textarea');
+        area.value = url;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(area);
+        if (ok) done();
+        else fail();
+      } catch {
+        fail();
+      }
+    }
+
+    /** Fetch the article text on the Host and show it here, no browser needed. */
+    function openArticle(href, zh, notify, open, close) {
+      const say = (zhText, enText) => notify(zh ? zhText : enText);
+      say('正在取正文…', 'Fetching the article…');
+      const target = new URL(ROUTE, window.location.origin);
+      target.searchParams.set('read', href);
+      fetch(target.href, { credentials: 'same-origin', cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          notify('');
+          close();
+          if (!data || data.ok !== true || !Array.isArray(data.paragraphs) || data.paragraphs.length === 0) {
+            open({ title: (data && data.title) || href, paragraphs: [], url: (data && data.url) || href, failed: true });
+            return;
+          }
+          open({ title: data.title || href, paragraphs: data.paragraphs, url: data.url || href, failed: false });
+        })
+        .catch(() => {
+          notify('');
+          close();
+          open({ title: href, paragraphs: [], url: href, failed: true });
+        });
+    }
+
+    function onLinkClick(event, href, zh, notify, open, close) {
+      // Modified clicks and middle clicks keep the renderer's own behaviour.
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openArticle(href, zh, notify, open, close);
+    }
+
     function briefSpeech(data, zh, previous) {
       const lines = [];
       const weather = data?.weather;
+      const city = !data?.location || data.location === '西安' ? (zh ? '西安' : 'Xi’an') : data.location;
       if (weather) {
         const { low, high, code, conditions, source } = weather;
         const range = low === high ? `${low}°C` : `${low}～${high}°C`;
@@ -473,19 +587,112 @@ window.__ModuleLoader__.load({
           : code <= 48 ? ['可能有雾', 'possibly foggy'] : [71, 73, 75, 77, 85, 86].includes(code) ? ['可能下雪', 'possibly snowy']
             : code >= 95 ? ['可能有雷雨', 'possible thunderstorms'] : ['可能有雨', 'possible rain'];
         const by = source === 'china-weather' ? (zh ? '中国天气网' : 'Weather China') : 'Open-Meteo';
-        lines.push(zh ? `我偷瞄了眼预报：西安今天${conditions || sky[0]}，${range}。（${by}）`
-          : `I peeked at Xi’an’s forecast: ${sky[1]}, ${range} today. (${by})`);
+        lines.push({
+          text: zh ? `我偷瞄了眼预报：${city}今天${conditions || sky[0]}，${range}。（${by}）`
+            : `I peeked at the forecast for ${city}: ${sky[1]}, ${range} today. (${by})`,
+        });
       }
-      const titles = (Array.isArray(data?.news) ? data.news : []).filter(title => typeof title === 'string' && title);
-      const choices = titles.filter(title => title !== previous);
-      const headline = choices.length ? pick(choices) : titles[0] ?? '';
-      if (headline) lines.push(zh ? `我还捞到一条今天的消息：${headline}。（36氪）`
-        : `I fished up a headline from 36Kr today: ${headline}`);
-      if (!lines.length) lines.push(zh ? '今天的新闻和天气还没捞到，先让我陪你一会儿。'
-        : 'I couldn’t fish up today’s news or weather just yet. I’ll keep you company!');
-      else if (!weather) lines.push(zh ? '西安的天气预报我还没捞到呢。' : 'I haven’t found Xi’an’s forecast yet.');
-      else if (!headline) lines.push(zh ? '今天的新消息我还没捞到呢。' : 'I haven’t found a fresh headline yet.');
-      return { lines, headline };
+      // Older Host halves answer with plain strings; keep such a page readable
+      // instead of silently reporting "no news" after a one-sided update.
+      const items = (Array.isArray(data?.news) ? data.news : [])
+        .map(entry => (typeof entry === 'string' ? { title: entry, link: '', source: '' } : entry))
+        .filter(item => item && typeof item.title === 'string' && item.title);
+      const fresh = items.filter(item => item.title !== previous);
+      const headline = fresh.length ? pick(fresh) : items[0];
+      if (headline) lines.push(newsLine(headline, zh));
+      if (!lines.length) {
+        lines.push({ text: zh ? '今天的新闻和天气还没捞到，先让我陪你一会儿。'
+          : 'I couldn’t fish up today’s news or weather just yet. I’ll keep you company!' });
+      } else if (!weather) {
+        lines.push({ text: zh ? `${city}的天气预报我还没捞到呢。` : `I haven’t found the forecast for ${city} yet.` });
+      } else if (!headline) {
+        const sources = data?.sources;
+        const dead = sources && sources.answered === 0 && sources.total > 0;
+        lines.push({
+          text: dead
+            ? (zh ? `新闻源这次一个都没连上（${sources.total} 个都失败），只捞到了天气。`
+              : `None of the ${sources.total} news feeds answered, so only the forecast came back.`)
+            : (zh ? '今天的新闻源暂时没有新消息。' : 'The news feeds had nothing new today.'),
+        });
+      }
+      return { lines, headline: headline ? headline.title : '' };
+    }
+
+    const PLACE_KEY = 'dsh.whale-water-reminder.weather-location';
+    function readPlace() {
+      try {
+        const place = JSON.parse(window.localStorage.getItem(PLACE_KEY));
+        return typeof place?.name === 'string' && Number.isFinite(place.lat) && Number.isFinite(place.lon)
+          && typeof place.tz === 'string' ? place : null;
+      } catch { return null; }
+    }
+
+    function LocationPicker({ place, zh, save, close }) {
+      const [query, setQuery] = React.useState('');
+      const [result, setResult] = React.useState(null);
+      const [status, setStatus] = React.useState('');
+      const pending = React.useRef(null);
+      React.useEffect(() => () => {
+        const active = pending.current;
+        pending.current = null;
+        active?.abort();
+      }, []);
+      const text = (cn, en) => zh ? cn : en;
+      async function search(event) {
+        event.preventDefault();
+        const name = query.trim();
+        if (name.length < 2) return;
+        pending.current?.abort();
+        const controller = new AbortController();
+        pending.current = controller;
+        const timeout = window.setTimeout(() => controller.abort(), 8000);
+        setResult(null);
+        setStatus('loading');
+        try {
+          const params = new URLSearchParams({ mode: 'city', q: name, lang: zh ? 'zh' : 'en' });
+          const res = await fetch(`${ROUTE}?${params}`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
+          const data = await res.json().catch(() => null);
+          if (pending.current !== controller) return;
+          if (controller.signal.aborted) throw new Error('city search timed out');
+          if (!res.ok || !Array.isArray(data?.places)) {
+            setStatus(res.status === 401 || res.status === 403 ? 'auth'
+              : data?.code === 'city-search-unavailable' ? 'upstream'
+                : data?.code === 'bad-request' || data?.code === 'cooldown' || res.status === 404 ? 'stale' : 'failed');
+            return;
+          }
+          setResult(data.places);
+          setStatus(data.places.length ? 'found' : 'empty');
+        } catch {
+          if (pending.current === controller) setStatus('failed');
+        } finally { window.clearTimeout(timeout); }
+      }
+      return h('section', { id: `${PANEL_ID}-location`, className: 'wwr-card wwr-location', 'aria-label': text('天气位置', 'Weather location') },
+        h('div', { className: 'wwr-reader-head' },
+          h('p', { className: 'wwr-reader-title' }, text('天气位置', 'Weather location')),
+          h('button', { type: 'button', className: 'wwr-close', onClick: close, 'aria-label': text('关闭', 'Close') }, '×')),
+        h('p', { className: 'wwr-note' }, place?.label ?? place?.name ?? text('自动识别（失败时用西安）', 'Automatic (Xi’an if unavailable)')),
+        h('form', { className: 'wwr-location-form', onSubmit: search },
+          h('input', { className: 'wwr-location-input', autoFocus: true, value: query, maxLength: 80,
+            'aria-label': text('城市名称', 'City name'), placeholder: text('输入城市，如成都', 'Enter a city'),
+            onChange: event => {
+              const active = pending.current;
+              pending.current = null;
+              active?.abort();
+              setQuery(event.target.value);
+              setResult(null);
+              setStatus('');
+            } }),
+          h('button', { className: 'wwr-btn', type: 'submit', disabled: query.trim().length < 2 || status === 'loading' }, text('搜索', 'Search'))),
+        status ? h('p', { className: 'wwr-note', role: 'status' }, status === 'loading' ? text('正在搜索…', 'Searching…')
+          : status === 'found' ? text(`找到 ${result.length} 个城市，点击即可保存。`, `${result.length} cities found. Select one to save it.`)
+          : status === 'empty' ? text('没找到这个城市，试试全名或拼音。', 'No cities found. Try the full name.')
+            : status === 'auth' ? text('连接已失效，请重新打开 DSH 页面。', 'Connection expired. Reopen the DSH page.')
+           : status === 'stale' ? text('当前后台不支持城市搜索，请完全退出并重启 DSH。', 'City search requires the updated Host. Quit and restart DSH.')
+           : status === 'upstream' ? text('在线城市库暂时连不上，可以先搜索北京、成都等常用城市。', 'The online city directory is unavailable. Try a major city.')
+           : text('暂时无法搜索，请稍后再试。', 'Search is unavailable. Try again later.')) : null,
+        result?.length ? h('div', { className: 'wwr-location-results' }, result.map((item, index) =>
+          h('button', { key: index, className: 'wwr-btn', type: 'button', onClick: () => save(item) }, item.label ?? item.name))) : null,
+        h('button', { className: 'wwr-btn', type: 'button', onClick: () => save(null) }, text('使用自动定位', 'Use automatic location')));
     }
 
     /* ── The floating companion ────────────────────────────────────────── */
@@ -498,17 +705,122 @@ window.__ModuleLoader__.load({
       const [flash, setFlash] = React.useState('');
       const [chat, setChat] = React.useState(null);
       const [brief, setBrief] = React.useState(null);
+      const [press, setPress] = React.useState(false);
+      const [tickle, setTickle] = React.useState(false);
+      const [note, setNote] = React.useState('');
+      const [reader, setReader] = React.useState(null);
+      const [place, setPlace] = React.useState(readPlace);
+      const [locationOpen, setLocationOpen] = React.useState(false);
+      const pressTimer = React.useRef(0);
+      const tickleTimer = React.useRef(0);
       const lastCupLine = React.useRef('');
       const lastHeadline = React.useRef('');
       const rootRef = React.useRef(null);
       const avatarRef = React.useRef(null);
+      const openRef = React.useRef(false);
       const drinkGuard = React.useRef(0);
+
+      openRef.current = open;
 
       React.useEffect(() => {
         if (flash === '') return undefined;
         const id = window.setTimeout(() => setFlash(''), 2200);
         return () => window.clearTimeout(id);
       }, [flash]);
+
+      React.useEffect(() => {
+        if (note === '') return undefined;
+        const id = window.setTimeout(() => setNote(''), 5000);
+        return () => window.clearTimeout(id);
+      }, [note]);
+
+      React.useEffect(() => () => {
+        window.clearTimeout(pressTimer.current);
+        window.clearTimeout(tickleTimer.current);
+      }, []);
+
+      // She leans toward the cursor and perks up as it comes close. Values are
+      // written straight onto the node so moving the mouse never re-renders.
+      React.useEffect(() => {
+        const node = avatarRef.current;
+        if (!node) return undefined;
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let frame = 0;
+        let pointerX = 0;
+        let pointerY = 0;
+        let active = false;
+        let rect = null;
+        let marked = false;
+        function bounds() {
+          if (rect === null) rect = node.getBoundingClientRect();
+          return rect;
+        }
+        function paint() {
+          frame = 0;
+          if (!active) return;
+          const box = bounds();
+          if (box.width === 0) return;
+          const centerX = box.left + box.width / 2;
+          const centerY = box.top + box.height / 2;
+          const distance = Math.hypot(pointerX - centerX, pointerY - centerY);
+          // Far away she stays upright; the lean builds up as you approach, and
+          // shrinks while the bubble is open so text stays readable.
+          const calm = openRef.current ? 0.35 : 1;
+          const reach = Math.max(0, Math.min(1, 1 - distance / 520)) * calm;
+          const near = Math.max(0, Math.min(1, 1 - distance / 300));
+          const lookX = Math.max(-1, Math.min(1, (pointerX - centerX) / (box.width * 1.5))) * reach;
+          const lookY = Math.max(-1, Math.min(1, (pointerY - centerY) / (box.height * 1.5))) * reach;
+          node.style.setProperty('--wwr-look-x', lookX.toFixed(3));
+          node.style.setProperty('--wwr-look-y', lookY.toFixed(3));
+          node.style.setProperty('--wwr-near', near.toFixed(3));
+          if (near > 0.2 !== marked) {
+            marked = near > 0.2;
+            if (marked) node.dataset.near = '1';
+            else delete node.dataset.near;
+          }
+        }
+        function onMove(event) {
+          if (event.pointerType === 'touch' || motion.matches) return;
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          active = true;
+          if (frame === 0) frame = window.requestAnimationFrame(paint);
+        }
+        function rest() {
+          active = false;
+          marked = false;
+          delete node.dataset.near;
+          if (frame !== 0) {
+            window.cancelAnimationFrame(frame);
+            frame = 0;
+          }
+          node.style.setProperty('--wwr-look-x', '0');
+          node.style.setProperty('--wwr-look-y', '0');
+          node.style.setProperty('--wwr-near', '0');
+        }
+        function onOut(event) {
+          if (!event.relatedTarget) rest();
+        }
+        function measure() {
+          rect = null;
+          if (active) paint();
+        }
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerleave', rest);
+        window.addEventListener('pointerout', onOut);
+        window.addEventListener('blur', rest);
+        window.addEventListener('resize', measure);
+        document.addEventListener('visibilitychange', rest);
+        return () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerleave', rest);
+          window.removeEventListener('pointerout', onOut);
+          window.removeEventListener('blur', rest);
+          window.removeEventListener('resize', measure);
+          document.removeEventListener('visibilitychange', rest);
+          if (frame !== 0) window.cancelAnimationFrame(frame);
+        };
+      }, []);
 
       // The engine publishes exactly when the deadline passes, so the phase is
       // read from the published snapshot: nothing here counts down.
@@ -530,13 +842,15 @@ window.__ModuleLoader__.load({
           if (controller.signal.aborted) return;
           const { lines, headline } = briefSpeech(data?.day === chat.day ? data : null, chat.zh, lastHeadline.current);
           if (headline) lastHeadline.current = headline;
-          setBrief({ chat, lines });
+          setBrief({ chat, place, lines });
         }
         const timeout = window.setTimeout(() => {
           finish(null);
           controller.abort();
-        }, 9000);
-        fetch(`${ROUTE}?mode=brief`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
+        }, 11000);
+        const params = new URLSearchParams({ mode: 'brief' });
+        if (place) params.set('place', JSON.stringify({ name: place.name, lat: place.lat, lon: place.lon, tz: place.tz }));
+        fetch(`${ROUTE}?${params}`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
           .then(res => res.ok ? res.json() : null)
           .then(finish)
           .catch(() => finish(null))
@@ -545,19 +859,30 @@ window.__ModuleLoader__.load({
           controller.abort();
           window.clearTimeout(timeout);
         };
-      }, [open, phase, chat]);
+      }, [open, phase, chat, place]);
 
       // Escape returns focus to the avatar; an outside click just closes.
       React.useEffect(() => {
-        if (!open) return undefined;
+        if (!open && !reader && !locationOpen) return undefined;
         function onKeyDown(event) {
           if (event.key !== 'Escape') return;
+          if (locationOpen) {
+            setLocationOpen(false);
+            if (rootRef.current?.contains(document.activeElement)) avatarRef.current?.focus();
+            return;
+          }
           setOpen(false);
+          setReader(null);
           if (rootRef.current?.contains(document.activeElement)) avatarRef.current?.focus();
         }
         function onPointerDown(event) {
           const node = rootRef.current;
-          if (node && event.target instanceof Node && !node.contains(event.target)) setOpen(false);
+          if (node && event.target instanceof Node && !node.contains(event.target)) {
+            if (node.contains(document.activeElement)) avatarRef.current?.focus();
+            setOpen(false);
+            setReader(null);
+            setLocationOpen(false);
+          }
         }
         window.addEventListener('keydown', onKeyDown);
         document.addEventListener('pointerdown', onPointerDown, true);
@@ -565,27 +890,48 @@ window.__ModuleLoader__.load({
           window.removeEventListener('keydown', onKeyDown);
           document.removeEventListener('pointerdown', onPointerDown, true);
         };
-      }, [open]);
+      }, [open, reader, locationOpen]);
 
       const day = shanghaiClock(Date.now()).stamp;
+      const zh = isZh(reminder.localeId());
       const cups = snapshot.day === day ? snapshot.cups : 0;
       const idleLine = chat?.day === day ? chat.line : '';
-      const infoLines = !idleLine ? [] : brief?.chat === chat ? brief.lines
-        : [chat.zh ? '等我一下，我去捞捞今天的消息和天气。' : 'One sec, I’m fishing up today’s news and forecast.'];
+      const infoLines = !idleLine ? [] : brief?.chat === chat && brief.place === place ? brief.lines
+        : [{ text: chat.zh ? '等我一下，我去捞捞今天的消息和天气。' : 'One sec, I’m fishing up today’s news and forecast.' }];
       const showBubble = open && Boolean(phase === 'due' || flash || idleLine);
       const copy = snapshot.copy;
       const message = copy ? copy.message : t('due');
       const drinkLabel = copy && copy.drink ? copy.drink : t('drink');
       const skipLabel = copy && copy.skip ? copy.skip : t('skip');
-      const live = flash || (phase === 'due' ? message : showBubble ? [idleLine, ...infoLines].join(' ') : '');
+      const live = flash || (phase === 'due' ? message : showBubble ? [idleLine, ...infoLines.map(lineText)].join(' ') : '')
+        || (reader === null ? '' : `${reader.title}`);
+
+      function closeLocation() {
+        setLocationOpen(false);
+        avatarRef.current?.focus();
+      }
+
+      function saveLocation(next) {
+        try {
+          if (next) window.localStorage.setItem(PLACE_KEY, JSON.stringify(next));
+          else window.localStorage.removeItem(PLACE_KEY);
+        } catch { /* Applies in this view even if storage is disabled. */ }
+        setPlace(next);
+        closeLocation();
+      }
 
       function onAvatar() {
+        if (locationOpen) { closeLocation(); return; }
+        window.clearTimeout(tickleTimer.current);
+        setTickle(false);
+        setPress(true);
+        window.clearTimeout(pressTimer.current);
+        pressTimer.current = window.setTimeout(() => setPress(false), 340);
         if (showBubble) {
           setOpen(false);
           return;
         }
         if (phase !== 'due') {
-          const zh = isZh(reminder.localeId());
           const line = cupSpeech(cups, zh, lastCupLine.current);
           lastCupLine.current = line;
           setChat({ day, zh, line });
@@ -613,13 +959,37 @@ window.__ModuleLoader__.load({
           type: 'button',
           key: 'avatar',
           ref: avatarRef,
-          className: `wwr-avatar${phase === 'due' ? ' wwr-avatar--due' : ''}`,
+          className: `wwr-avatar${phase === 'due' ? ' wwr-avatar--due' : ''}${tickle ? ' wwr-avatar--tickle' : ''}${press ? ' wwr-avatar--press' : ''}`,
           'aria-label': t('open'),
-          'aria-controls': showBubble ? PANEL_ID : undefined,
-          'aria-expanded': showBubble,
+          'aria-controls': locationOpen ? `${PANEL_ID}-location` : showBubble ? PANEL_ID : undefined,
+          'aria-expanded': locationOpen || showBubble,
           onClick: onAvatar,
-        }, h('img', { className: 'wwr-art', src: ART, alt: '', draggable: false })),
-        showBubble ? h('div', {
+          title: zh ? '右键设置天气位置' : 'Right-click to set the weather location',
+          'aria-keyshortcuts': 'Shift+F10',
+          onContextMenu: event => { event.preventDefault(); event.stopPropagation(); setLocationOpen(true); },
+          onKeyDown: event => {
+            if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
+              event.preventDefault();
+              setLocationOpen(true);
+            }
+          },
+          onPointerEnter: (event) => {
+            if (event.pointerType === 'touch') return;
+            setTickle(true);
+            window.clearTimeout(tickleTimer.current);
+            tickleTimer.current = window.setTimeout(() => setTickle(false), 520);
+          },
+        },
+        h('span', { key: 'stage', className: 'wwr-stage' },
+          h('span', { key: 'glow', className: 'wwr-glow', 'aria-hidden': true }),
+          h('span', { key: 'shadow', className: 'wwr-shadow', 'aria-hidden': true }),
+          h('span', { className: 'wwr-idle' },
+            h('img', { className: 'wwr-art', src: ART, alt: '', draggable: false }))),
+        h('span', { key: 'bubbles', className: 'wwr-bubbles', 'aria-hidden': true },
+          h('span', { key: 'b1', className: 'wwr-bubble' }),
+          h('span', { key: 'b2', className: 'wwr-bubble' }),
+          h('span', { key: 'b3', className: 'wwr-bubble' }))),
+        !locationOpen && showBubble ? h('div', {
           key: 'card', id: PANEL_ID, className: phase === 'due' ? 'wwr-card' : 'wwr-card wwr-card--speech',
         },
         flash !== ''
@@ -641,8 +1011,48 @@ window.__ModuleLoader__.load({
             ]
             : [
               h('p', { key: 'cups', className: 'wwr-message' }, idleLine),
-              ...infoLines.map((line, index) => h('p', { key: `brief-${index}`, className: 'wwr-message' }, line)),
-            ]) : null);
+              ...infoLines.map((line, index) => h('p', { key: `brief-${index}`, className: 'wwr-message' },
+                line.title === undefined ? line.text : [
+                  line.before,
+                  line.href && /^https?:\/\//i.test(line.href)
+                    ? h('a', {
+                      key: 'link',
+                      className: 'wwr-link',
+                      href: line.href,
+                      title: line.title,
+                      target: '_blank',
+                      rel: 'noreferrer noopener',
+                      onClick: event => onLinkClick(event, line.href, zh, setNote, setReader, () => setOpen(false)),
+                    }, line.title)
+                    : line.title,
+                  line.after,
+                ])),
+              note === '' ? null : h('p', { key: 'note', className: 'wwr-note' }, note),
+            ]) : null,
+        reader === null || locationOpen ? null : h('div', {
+          key: 'reader', className: 'wwr-card wwr-reader', role: 'region', 'aria-label': reader.title,
+        },
+        h('div', { className: 'wwr-reader-head' },
+          h('p', { className: 'wwr-reader-title' }, reader.title),
+          h('button', {
+            type: 'button', className: 'wwr-close', 'aria-label': zh ? '关闭' : 'Close',
+            onClick: () => {
+              setReader(null);
+              avatarRef.current?.focus();
+            },
+          }, '✕')),
+        h('div', { className: 'wwr-reader-body' },
+          reader.failed
+            ? h('p', { className: 'wwr-reader-text' }, zh
+              ? '这篇的正文没取到，可以复制下面的链接到能上网的地方看。'
+              : 'Could not fetch this article. Copy the link below and open it where there is network.')
+            : reader.paragraphs.map((text, index) => h('p', { key: `p-${index}`, className: 'wwr-reader-text' }, text))),
+        h('div', { className: 'wwr-actions' },
+          h('button', {
+            type: 'button', className: 'wwr-btn wwr-btn--primary', onClick: () => copyLink(reader.url, zh, setNote),
+          }, zh ? '复制链接' : 'Copy link')),
+        note === '' ? null : h('p', { key: 'reader-note', className: 'wwr-note' }, note)),
+        locationOpen ? h(LocationPicker, { key: 'location', place, zh, save: saveLocation, close: closeLocation }) : null);
     }
 
     return {
